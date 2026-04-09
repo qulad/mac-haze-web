@@ -1,206 +1,481 @@
 # mac-haze — Tasarım Brifing
 
-## Ne bu uygulama?
+## Uygulama Nedir?
 
-macOS masaüstü uygulaması. Kullanıcı Steam'e ait 32-bit Windows oyunlarını
-bu uygulama üzerinden indirip oynuyor. Steam'in kendi arayüzü Wine'da çalışmıyor,
-bu yüzden biz ayrı bir arayüz yapıyoruz.
+macOS masaüstü uygulaması (Tauri — native pencerede çalışan web arayüzü).
+Kullanıcı Windows-only Steam oyunlarını indirip Wine üzerinde oynuyor.
+Steam'in kendi arayüzü macOS'ta çalışmıyor; biz onun yerini alıyoruz.
 
-Teknoloji: Tauri (Rust) + Web frontend. Aslında bir browser, ama tam ekran
-native pencerede çalışıyor. macOS native widget yok — tamamen özel tasarım.
-
----
-
-## Ekranlar
-
-### 1. Onboarding (ilk açılış — zorunlu, atlanamaz)
-
-Uygulama ilk açıldığında kullanıcının 3 adımı tamamlaması gerekiyor.
-Tamamlanmadan ana ekrana geçilemiyor.
-
-#### 1a. Giriş Formu
-
-**Amaç:** Steam kullanıcı adı + şifre almak.
-
-**Alanlar:**
-- Username (text input)
-- Password (password input, göster/gizle toggle'ı olabilir)
-- "Giriş Yap" butonu
-
-**Yükleme durumu:** Buton tıklandıktan sonra backend'e istek gidiyor, cevap
-1–10 saniye arası gelebilir. Buton devre dışı + loading göstergesi.
-
-**Hata durumu:** Yanlış şifre, ağ hatası vb. — aynı ekranda hata mesajı.
+**Platform:** Sadece macOS (Apple Silicon + Intel)
+**Pencere:** Minimum 800×600, tipik kullanım ~1100×700
+**Mod:** macOS sistem temasını takip etmesi tercih edilir (light/dark)
 
 ---
 
-#### 1b. Steam Guard Modal
+## Veri Referansı
 
-**Ne zaman çıkar:** Kullanıcının hesabında Steam Guard (2FA) açıksa,
-giriş formundan sonra otomatik olarak bu modal açılır.
-
-**Amaç:** Email veya Steam Authenticator'dan gelen 6 haneli kodu almak.
-
-**Tasarım notu:** Modal veya tam ekran overlay olabilir. Kullanıcı bu kodu
-email'inden veya telefon uygulamasından bakarak girecek.
-
-**Alanlar:**
-- "Steam Guard kodu" text input (6 hane, otomatik büyük harf veya nümerik)
-- "Onayla" butonu
-- Loading + hata durumu
+Ekranlar tasarlanmadan önce elindeki verinin ne olduğunu bilmek gerekiyor.
+Her şey bu bölümde tanımlı; ekran sayfaları buraya referans verir.
 
 ---
 
-#### 1c. API Key Ekranı
+### Veri Tipleri
 
-**Ne zaman çıkar:** Başarılı Steam girişinden sonra.
+#### `OnboardingState`
+Onboarding'in hangi adımda olduğunu söyler. Her adım geçişinde backend
+bir event fırlatır.
 
-**Amaç:** Steam Web API key'i almak. Bu key; oyun kapak fotoğrafları,
-arkadaş listesi ve oynanma süresi için gerekli.
-
-**Kullanıcı nereden alacak:**
-`steamcommunity.com/dev/apikey` adresinden ücretsiz alınıyor.
-Kullanıcıya bu URL'yi göstermek gerekiyor (tıklanabilir link veya kopyalanabilir).
-
-**Alanlar:**
-- API Key text input
-- "Doğrula" butonu
-
-**Arka planda ne oluyor (tasarımda gösterilmesi gereken adımlar):**
-1. API key geçerli mi? (Steam'e sorulur)
-2. Bu key, giriş yapılan hesaba mı ait? (cross-validation)
-3. Keychain'e kaydediliyor
-
-Bu 3 adım otomatik sırayla çalışıyor. Kullanıcıya "doğrulanıyor..." gibi
-bir ilerleme göstergesi yeterli.
-
-**Hata durumları:**
-- Geçersiz key → hata mesajı, aynı ekranda
-- Farklı hesaba ait key → "Bu key başka bir Steam hesabına ait" mesajı
-
----
-
-#### 1d. Onboarding Tamamlandı
-
-Kısa bir geçiş ekranı veya animasyon (zorunlu değil, opsiyonel).
-Ardından ana ekrana yönlendirme.
-
----
-
-### 2. Kütüphane (ana ekran)
-
-**Amaç:** Kullanıcının sahip olduğu oyunları göstermek.
-
-**Veri kaynağı:**
-- Oyun ID listesi: SteamCMD'den geliyor (gerçek sahiplik)
-- Oyun adı + kapak fotoğrafı: Steam CDN'den çekiliyor
-  - Kapak: `https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/header.jpg`
-  - Boyut: 460×215 px
-
-**Görünüm:** Grid (ızgara) düzeni öneriliyor. Her kart:
-- Kapak fotoğrafı
-- Oyun adı
-- "İndir" veya "Oyna" butonu (oyun indirilmişse "Oyna", değilse "İndir")
-
-**Boş durum:** Oyun listesi henüz yüklenmediyse veya hiç oyun yoksa.
-
-**Yükleme durumu:** Oyun ID'leri geldi ama isimler/kapaklar henüz yükleniyor.
-
----
-
-### 3. İndirmeler
-
-**Amaç:** Aktif ve tamamlanmış indirmeleri göstermek.
-
-**Veri (backend'den event olarak geliyor):**
 ```
-download_progress → { percent: 45, downloaded_bytes: 12345678, total_bytes: 27340800 }
-download_complete → {}
-download_failed   → { reason: "disk full" }
+{ state: "initial" }
+{ state: "steamCmdLoginPending" }
+{ state: "steamGuardPending",       username: string }
+{ state: "steamCmdLoginComplete",   steam_id: number, username: string }
+{ state: "apiKeyPending",           steam_id: number, username: string }
+{ state: "crossValidationPending",  steam_id: number, username: string, api_key: string }
+{ state: "complete",                steam_id: number, username: string, api_key: string }
+{ state: "failed",                  step: string,     reason: string }
 ```
 
-**Her indirme kartında:**
-- Oyun adı + kapak (küçük)
-- İlerleme çubuğu (% ve MB/GB göstergesi)
-- Durum: indiriliyor / tamamlandı / hata
-- Hata varsa: hata mesajı
+#### `DownloadEvent`
+İndirme sırasında backend'den sürekli akıyor.
 
-**Boş durum:** "Henüz indirme yok"
+```
+{ type: "progress",  percent: number (0–100),
+                     downloaded_bytes: number,
+                     total_bytes: number }
+{ type: "completed" }
+{ type: "failed",    reason: string }
+```
+
+#### `SteamPlayer` *(Steam Web API)*
+```
+{
+  steamid:          string,
+  personaname:      string,   // görünen ad
+  avatar:           string,   // 32×32 jpg URL
+  avatarmedium:     string,   // 64×64 jpg URL
+  avatarfull:       string,   // 184×184 jpg URL
+  personastate:     number,   // 0=offline 1=online 2=busy 3=away 4=snooze
+  gameextrainfo:    string?,  // oynanan oyunun adı (varsa)
+  gameid:           string?   // oynanan oyunun app_id (varsa)
+}
+```
+
+#### `OwnedGame` *(Steam Web API)*
+```
+{
+  appid:                    number,
+  name:                     string,
+  playtime_forever:         number,   // dakika cinsinden toplam oynama süresi
+  img_icon_url:             string    // icon hash (URL için aşağıya bak)
+}
+```
 
 ---
 
-### 4. Arkadaşlar
+### Veri Kaynakları
 
-**Amaç:** Steam arkadaş listesini göstermek.
+#### Tauri Komutları (Rust → Frontend)
 
-**Veri (Steam Web API'den, frontend doğrudan çeker):**
-- Arkadaşın adı (Steam display name)
-- Avatar
-- Durum: online / offline / oyun oynuyor
-- Oyun oynuyorsa: hangi oyun
+| Komut | Parametre | Döndürür |
+|---|---|---|
+| `onboarding_status` | — | `OnboardingState` |
+| `onboarding_login` | `{ username, password }` | `OnboardingState` |
+| `onboarding_submit_guard` | `{ code }` | `OnboardingState` |
+| `onboarding_validate_api_key` | `{ api_key }` | `OnboardingState` |
+| `list_owned_apps` | — | `number[]` (app_id listesi) |
+| `download_game` | `{ app_id, install_path }` | `void` |
+| `launch_game` | `{ exe_path }` | `void` |
 
-**Sıralama önerisi:** Online olanlar üstte, oyun oynayanlar en üstte.
+#### Tauri Events (Rust → Frontend, dinlenerek alınır)
 
-**Boş durum:** Arkadaş listesi boşsa veya API key izin vermiyorsa.
+| Event | Payload | Ne zaman |
+|---|---|---|
+| `onboarding_state` | `OnboardingState` | Her adım geçişinde |
+| `onboarding_steamguard` | `OnboardingState` | 2FA kodu bekleniyor |
+| `onboarding_complete` | `OnboardingState` | Onboarding tamamlandı |
+| `download_progress` | `DownloadEvent` | İndirme sırasında sürekli |
+| `download_complete` | `DownloadEvent` | İndirme bitti |
+| `download_failed` | `DownloadEvent` | İndirme hata verdi |
 
----
+#### Steam Web API (Frontend doğrudan çağırır)
 
-### 5. Ayarlar
+Base URL: `https://api.steampowered.com`
+API Key: onboarding sırasında alınıyor, her istekte `?key=` parametresi.
 
-**Amaç:** Uygulama yapılandırması.
+| Endpoint | Kullanım |
+|---|---|
+| `ISteamUser/GetPlayerSummaries/v2/?steamids=...` | Profil bilgisi (ad, avatar, durum) |
+| `ISteamUser/GetFriendList/v1/?steamid=...` | Arkadaş listesi |
+| `IPlayerService/GetOwnedGames/v1/?include_appinfo=1` | Kütüphane (ad + oynama süresi) |
 
-**Alanlar:**
-- API Key — mevcut key göster + değiştirme imkanı
-- Wine Prefix Yolu — oyunların nereye kurulduğu (`~/wine-steam`)
-- Hakkında — versiyon, GitHub linki
+#### Steam CDN (Resim URL'leri)
+
+```
+Kapak fotoğrafı (460×215):
+https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/header.jpg
+
+Kapsül (231×87, grid için daha kompakt):
+https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/capsule_sm_120.jpg
+
+Büyük kapsül (616×353, hero için):
+https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/capsule_616x353.jpg
+
+Avatar (icon_hash gerekiyor):
+https://avatars.steamstatic.com/{icon_hash}_full.jpg
+```
 
 ---
 
 ## Navigasyon
 
-4 ana sekme: **Kütüphane · İndirmeler · Arkadaşlar · Ayarlar**
+Onboarding tamamlanana kadar navigasyon tamamen gizli.
+Tamamlandıktan sonra 4 sekme:
 
-Onboarding sırasında navigasyon gizli — sadece onboarding ekranı görünür.
+```
+[ Kütüphane ]  [ İndirmeler ]  [ Arkadaşlar ]  [ Ayarlar ]
+```
 
----
-
-## Teknik Kısıtlar
-
-- **Pencere boyutu:** Minimum 800×600, genelde 1100×700 civarı kullanılır
-- **Platform:** Sadece macOS (hem Apple Silicon hem Intel)
-- **Mod:** Light/dark mode — macOS sistem ayarını takip edebilir ama zorunlu değil
-- **Font:** Sistem fontu (SF Pro) veya özel font — serbest
-- **İkon:** `.icns` formatında gerekiyor (Tauri build için), tasarıma dahil edilebilir
+İndirmeler sekmesinde aktif indirme varsa rozet (sayı) gösterilebilir.
 
 ---
 
-## Marka Yönü
+## Ekran Sayfaları
 
-Steam arayüzünü kopyalamak trademark riski taşıyor — kendi kimliği olacak.
-Başlangıç noktası olarak referans alınabilecek uygulamalar:
-Doppler, Vinyls, Lungo — minimalist macOS uygulamaları.
+---
+
+### Sayfa 1 — Onboarding: Giriş
+
+**Ne için:** Steam kullanıcı adı + şifre almak.
+Uygulama ilk açıldığında `onboarding_status` → `{ state: "initial" }` dönerse bu ekran gösterilir.
+
+#### Elindeki Veri
+
+Henüz yok — kullanıcıdan alınacak.
+
+#### Aksiyonlar
+
+| Aksiyon | Çağrılan Komut | Beklenen Sonuç |
+|---|---|---|
+| Formu gönder | `onboarding_login({ username, password })` | `OnboardingState` döner |
+
+#### Ekran Durumları
+
+| Durum | Açıklama |
+|---|---|
+| `idle` | Form boş, buton aktif |
+| `loading` | İstek gönderildi, cevap bekleniyor (1–10 sn) |
+| `steam_guard` | 2FA gerekiyor → Steam Guard ekranına geç |
+| `error` | Yanlış şifre, ağ hatası vb. — `reason` string'i var |
+
+#### Notlar
+
+- Şifre alanında göster/gizle toggle'ı kullanışlı olabilir
+- Loading sırasında form tamamen devre dışı kalmalı
+- Hata mesajı: backend'den gelen `reason` string'ini direkt göster
+
+---
+
+### Sayfa 2 — Onboarding: Steam Guard
+
+**Ne için:** Hesapta 2FA açıksa giriş sonrası bu adım geliyor.
+Email veya Steam Authenticator'dan gelen 5 haneli kodu kullanıcı giriyor.
+
+#### Elindeki Veri
+
+```
+username: string    // önceki adımdan, "Merhaba {username}" gibi gösterilebilir
+```
+
+#### Aksiyonlar
+
+| Aksiyon | Çağrılan Komut | Beklenen Sonuç |
+|---|---|---|
+| Kodu gönder | `onboarding_submit_guard({ code })` | `OnboardingState` döner |
+
+#### Ekran Durumları
+
+| Durum | Açıklama |
+|---|---|
+| `idle` | Input boş, buton aktif |
+| `loading` | Kod Steam'e iletiliyor |
+| `error` | Yanlış/süresi geçmiş kod |
+
+#### Notlar
+
+- Steam Guard kodu: 5 karakterli alfanümerik (büyük harf)
+- Modal veya tam sayfa olabilir — tasarım kararı
+- "Kodu tekrar gönder" seçeneği şu an backend tarafından desteklenmiyor, koyma
+
+---
+
+### Sayfa 3 — Onboarding: API Key
+
+**Ne için:** Steam Web API key'i almak.
+Bu olmadan kapak fotoğrafları, arkadaş listesi ve oynama süreleri yüklenemiyor.
+
+#### Elindeki Veri
+
+```
+steam_id: number    // önceki adımdan — "Steam ID: {steam_id}" gösterilebilir
+username: string
+```
+
+#### Aksiyonlar
+
+| Aksiyon | Çağrılan Komut | Beklenen Sonuç |
+|---|---|---|
+| Key'i gönder | `onboarding_validate_api_key({ api_key })` | `OnboardingState` döner |
+
+**Bu komut arka arkaya 3 şey yapıyor (tek tetiklemede):**
+1. Key geçerli mi? → Steam'e soruyor
+2. Bu key bu hesaba mı ait? → çapraz doğrulama
+3. Keychain'e kaydediyor
+
+Her adım arasında event geliyor: `onboarding_state`, `onboarding_cross_ok`, `onboarding_complete`
+
+#### Ekran Durumları
+
+| Durum | Açıklama |
+|---|---|
+| `idle` | Input boş, buton aktif |
+| `validating` | 3 adım sırayla çalışıyor — tek loading göstergesi yeterli |
+| `error_invalid_key` | Key formatı yanlış veya Steam reddetti |
+| `error_account_mismatch` | Key geçerli ama başka hesaba ait |
+| `success` | Ana ekrana yönlendir |
+
+#### Notlar
+
+- API key nereden alınır: `steamcommunity.com/dev/apikey` — sayfada tıklanabilir link olmalı
+- "Account mismatch" hatası özel açıklama gerektiriyor:
+  *"Bu key farklı bir Steam hesabına ait. Lütfen giriş yaptığın hesabın key'ini kullan."*
+- Validation sırasında adım adım ilerleme gösterilebilir (opsiyonel):
+  `"Key doğrulanıyor... → Hesap eşleştiriliyor... → Kaydediliyor..."`
+
+---
+
+### Sayfa 4 — Kütüphane
+
+**Ne için:** Kullanıcının sahip olduğu oyunları grid olarak göstermek.
+
+#### Elindeki Veri
+
+**Adım 1 — App ID listesi** (`list_owned_apps` komutu):
+```
+number[]    // örn. [570, 440, 550, 730, ...]
+```
+
+**Adım 2 — Oyun detayları** (Steam Web API, `GetOwnedGames`):
+```typescript
+{
+  appid:             number,
+  name:              string,
+  playtime_forever:  number,   // dakika — "148 saat" olarak formatlanabilir
+  img_icon_url:      string    // icon hash
+}
+```
+
+**Kapak fotoğrafı URL'leri** (CDN, hiçbir istek gerekmez):
+```
+Büyük kapak:  https://cdn.akamai.steamstatic.com/steam/apps/{appid}/header.jpg
+              Boyut: 460×215 px
+
+Küçük kapsül: https://cdn.akamai.steamstatic.com/steam/apps/{appid}/capsule_sm_120.jpg
+              Boyut: 120×45 px
+```
+
+#### Aksiyonlar
+
+| Aksiyon | Çağrılan Komut | Parametre |
+|---|---|---|
+| İndir | `download_game` | `{ app_id, install_path }` |
+| Oyna | `launch_game` | `{ exe_path }` |
+
+#### Ekran Durumları
+
+| Durum | Ne gösterilir |
+|---|---|
+| `loading` | App ID listesi henüz gelmedi |
+| `loaded` | Grid görünümü — her kart: kapak + ad + buton |
+| `empty` | Hiç oyun bulunamadı |
+| Her oyun kartı: `not_downloaded` | "İndir" butonu |
+| Her oyun kartı: `downloading` | Progress göstergesi (İndirmeler sayfasına bak) |
+| Her oyun kartı: `downloaded` | "Oyna" butonu |
+
+#### Notlar
+
+- Oynama süresi formatı: `< 60 dk` → "1 saatten az", `>= 60` → "148 saat"
+- Kapak görselinin yüklenmediği durum için placeholder tasarlanmalı
+- İndir butonuna tıklandığında install path seçimi gerekiyor (native macOS file picker)
+- "Oyna" butonunun aktif olması için oyunun `.exe` dosyasının nerede olduğunu bilmek gerekiyor — bu detay şimdilik basit tutulabilir (sabit path varsayımı)
+
+---
+
+### Sayfa 5 — İndirmeler
+
+**Ne için:** Aktif ve tamamlanmış indirmeleri takip etmek.
+
+#### Elindeki Veri
+
+Her indirme için backend sürekli event gönderiyor:
+```typescript
+// İndirme devam ediyor
+{
+  type: "progress",
+  percent: number,           // 0–100
+  downloaded_bytes: number,  // örn. 12_345_678
+  total_bytes: number        // örn. 27_340_800
+}
+
+// Tamamlandı
+{ type: "completed" }
+
+// Hata
+{ type: "failed", reason: string }
+```
+
+Aynı zamanda kütüphaneden gelen app_id üzerinden oyun adı + kapak fotoğrafı mevcut.
+
+#### Aksiyon
+
+Şu an iptal komutu yok — sadece görüntüleme.
+
+#### Ekran Durumları
+
+| Durum | Ne gösterilir |
+|---|---|
+| `empty` | "Aktif indirme yok" |
+| `downloading` | Progress bar + yüzde + `{X} MB / {Y} GB` |
+| `completed` | Tamamlandı göstergesi, "Oyna" butonu |
+| `failed` | Hata mesajı (`reason` string'i) |
+
+#### Notlar
+
+- Byte formatı: `< 1024` → "KB", `< 1_048_576` → "MB", büyüğü → "GB"
+- Birden fazla eş zamanlı indirme şu an desteklenmiyor — tekli liste yeterli
+- Tamamlanan indirmeler listede kalabilir (oturum boyunca)
+
+---
+
+### Sayfa 6 — Arkadaşlar
+
+**Ne için:** Steam arkadaş listesini göstermek.
+
+#### Elindeki Veri
+
+**Arkadaş listesi** (`GetFriendList`):
+```
+steamid: string[]
+```
+
+**Her arkadaşın profili** (`GetPlayerSummaries`, toplu istek):
+```typescript
+{
+  steamid:       string,
+  personaname:   string,   // görünen ad
+  avatarmedium:  string,   // 64×64 avatar URL (direkt kullanılabilir)
+  personastate:  number,   // 0=offline 1=online 2=busy 3=away 4=snooze
+  gameextrainfo: string?,  // oynanan oyunun adı — varsa göster
+  gameid:        string?   // oynanan oyunun app_id — varsa göster
+}
+```
+
+#### Aksiyon
+
+Yok — sadece görüntüleme.
+
+#### Kişi Başına Gösterilecekler
+
+| Alan | Kaynak |
+|---|---|
+| Ad | `personaname` |
+| Avatar | `avatarmedium` (64×64 URL) |
+| Durum rozeti | `personastate` → renk/ikon |
+| Oyun adı | `gameextrainfo` (sadece varsa) |
+
+#### Durum Renk/Etiket Önerileri
+
+| `personastate` | Etiket | Renk önerisi |
+|---|---|---|
+| 0 | Çevrimdışı | Gri |
+| 1 | Çevrimiçi | Yeşil |
+| 2 | Meşgul | Kırmızı |
+| 3 | Uzakta | Sarı |
+| 4 | Uyukluyor | Sarı |
+| — | Oyun oynuyor | Mavi (gameextrainfo varsa) |
+
+#### Sıralama
+
+Oyun oynayanlar → Çevrimiçi → Diğer → Çevrimdışı
+
+#### Ekran Durumları
+
+| Durum | Ne gösterilir |
+|---|---|
+| `loading` | Profiller yükleniyor |
+| `loaded` | Arkadaş listesi |
+| `empty` | "Arkadaş listesi boş" |
+
+---
+
+### Sayfa 7 — Ayarlar
+
+**Ne için:** Uygulama yapılandırması.
+
+#### Elindeki Veri
+
+```
+username:     string    // Keychain'den
+steam_id:     number    // Keychain'den
+api_key:      string    // Keychain'den (maskeli göster: "••••••••1234")
+wine_prefix:  string    // varsayılan: ~/wine-steam
+```
+
+#### Aksiyonlar
+
+| Aksiyon | Notlar |
+|---|---|
+| API Key değiştir | Yeni key ile `onboarding_validate_api_key` tekrar çalışır |
+| Wine prefix değiştir | Native macOS folder picker |
+| Onboarding'i sıfırla | Keychain'i temizler, uygulamayı giriş ekranına götürür |
+
+#### Ekran Durumları
+
+Tek durum: normal görünüm.
+
+#### Notlar
+
+- API Key her zaman maskeli gösterilmeli, "Göster" toggle'ı opsiyonel
+- Sürüm numarası + GitHub linki bu sayfaya eklenebilir
+- "Onboarding'i sıfırla" aksiyonu tehlikeli — onay dialog'u önünde olmalı
 
 ---
 
 ## Teslim Formatı
 
-Figma frame'leri yeterli. Geliştirme için:
-- Tüm ekranlar + durumlar (loading, error, empty)
-- Renk + tipografi sistemi (CSS değişkenleri olarak kolayca çevrilebilmeli)
-- Mobil/tablet gerekmez — sadece masaüstü
+**Figma frame'leri:**
+- Her ekran + her durum ayrı frame
+- Light ve dark varyantlar (opsiyonel ama tercih edilir)
+
+**Sistem:**
+- Renk paleti (CSS değişkenleri olarak çevrilebilir)
+- Tipografi skalası
+- Component library (buton, input, badge, card — tekrarlananlar)
+
+**Mobil/tablet gerekmez** — sadece masaüstü.
 
 ---
 
-## Özet: Kaç Ekran?
+## Özet
 
-| Ekran | Durum sayısı |
+| Ekran | Durumlar |
 |---|---|
-| Onboarding: Giriş | normal, loading, hata |
-| Onboarding: Steam Guard modal | normal, loading, hata |
-| Onboarding: API Key | normal, loading, hata (2 tip) |
-| Kütüphane | normal, loading, boş |
-| İndirmeler | normal (aktif), tamamlandı, hata, boş |
-| Arkadaşlar | normal, loading, boş |
+| Onboarding: Giriş | idle · loading · error |
+| Onboarding: Steam Guard | idle · loading · error |
+| Onboarding: API Key | idle · validating · error_invalid · error_mismatch |
+| Kütüphane | loading · loaded · empty · kart: indir/indiriliyor/oyna |
+| İndirmeler | empty · downloading · completed · failed |
+| Arkadaşlar | loading · loaded · empty |
 | Ayarlar | normal |
 
-**Toplam: 7 ekran, ~18 durum.**
+**7 ekran · ~20 durum**
