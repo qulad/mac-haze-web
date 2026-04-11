@@ -14,7 +14,22 @@ export default defineNuxtConfig({
   modules: [
     '@nuxtjs/i18n',
     '@nuxtjs/color-mode',
+    '@pinia/nuxt',
   ],
+
+  css: ['~/assets/css/main.css'],
+
+  app: {
+    head: {
+      link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap',
+        },
+      ],
+    },
+  },
 
   // ─── i18n ────────────────────────────────────────────────────────────────
   i18n: {
@@ -24,7 +39,6 @@ export default defineNuxtConfig({
     ],
     defaultLocale: 'en',
     strategy: 'no_prefix',
-    lazy: true,
     langDir: 'locales/',
     detectBrowserLanguage: {
       useCookie: true,
@@ -44,12 +58,11 @@ export default defineNuxtConfig({
   },
 
   vite: {
-    // Prevent Vite from clearing Tauri's console output
     clearScreen: false,
     envPrefix: ['VITE_', 'TAURI_'],
-    server: {
-      strictPort: true,
-      port: 3000,
-    },
+  },
+
+  devServer: {
+    port: 3000,
   },
 })

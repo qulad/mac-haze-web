@@ -52,7 +52,8 @@
     "lessThanOne": "< 1 hour",
     "download":    "Download",
     "play":        "Play",
-    "empty":       "No games found."
+    "empty":       "No games found.",
+    "noResults":   "No games match your search."
   },
 
   "downloads": {
@@ -137,6 +138,7 @@
     "cancel":   "Cancel",
     "confirm":  "Confirm",
     "save":     "Save",
-    "close":    "Close"
+    "close":    "Close",
+    "copy":     "Copy"
   }
 }

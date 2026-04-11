@@ -1,0 +1,80 @@
+/* ─── Fonts ──────────────────────────────────────────────────────────────── */
+:root {
+  --font-mono: 'DM Mono', monospace;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --r:    10px;
+  --rs:   8px;
+  --rx:   5px;
+}
+
+/* ─── Dark mode (default) ────────────────────────────────────────────────── */
+:root,
+.dark-mode {
+  --bg:            #09090b;
+  --win:           #111114;
+  --sidebar-bg:    #0d0d10;
+  --surface:       #18181c;
+  --surface-hover: #1f1f25;
+  --surface-active:#23232a;
+  --border:        #27272e;
+  --border-sub:    #1d1d23;
+  --t1:            #ececf0;
+  --t2:            #7e7e8a;
+  --t3:            #48484f;
+  --accent:        #6b7cff;
+  --accent2:       #8e9dff;
+  --accent-dim:    rgba(107, 124, 255, 0.11);
+  --accent-ring:   rgba(107, 124, 255, 0.22);
+  --ok:            #34c759;
+  --ok-dim:        rgba(52, 199, 89, 0.1);
+  --ok-border:     rgba(52, 199, 89, 0.22);
+  --err:           #ff453a;
+  --err-dim:       rgba(255, 69, 58, 0.1);
+  --err-border:    rgba(255, 69, 58, 0.2);
+  --warn:          #ffd60a;
+  --blue:          #3b82f6;
+  --blue-dim:      rgba(59, 130, 246, 0.1);
+  --blue-border:   rgba(59, 130, 246, 0.22);
+  --shadow-win:    0 0 0 1px var(--border), 0 24px 70px rgba(0,0,0,.6), 0 6px 20px rgba(0,0,0,.35);
+  --tl-red:        #ff5f57;
+  --tl-yellow:     #febc2e;
+  --tl-green:      #28c840;
+}
+
+/* ─── Light mode ─────────────────────────────────────────────────────────── */
+.light-mode {
+  --bg:            #f2f2f7;
+  --win:           #ffffff;
+  --sidebar-bg:    #f5f5f7;
+  --surface:       #f0f0f4;
+  --surface-hover: #e8e8ee;
+  --surface-active:#dfdfe6;
+  --border:        #d4d4db;
+  --border-sub:    #e2e2e8;
+  --t1:            #1c1c1e;
+  --t2:            #6e6e7a;
+  --t3:            #aaaab0;
+  --accent:        #5b6ef5;
+  --accent2:       #4a5ee8;
+  --accent-dim:    rgba(91, 110, 245, 0.1);
+  --accent-ring:   rgba(91, 110, 245, 0.2);
+  --shadow-win:    0 0 0 1px var(--border), 0 12px 40px rgba(0,0,0,.1), 0 4px 12px rgba(0,0,0,.06);
+}
+
+/* ─── Reset ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #__nuxt {
+  height: 100%;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  color: var(--t1);
+}
+
+a { text-decoration: none; color: inherit; }
+button, input { font-family: inherit; }

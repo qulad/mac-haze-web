@@ -52,7 +52,8 @@
     "lessThanOne": "1 saatten az",
     "download":    "İndir",
     "play":        "Oyna",
-    "empty":       "Oyun bulunamadı."
+    "empty":       "Oyun bulunamadı.",
+    "noResults":   "Aramanızla eşleşen oyun yok."
   },
 
   "downloads": {
@@ -137,6 +138,7 @@
     "cancel":   "İptal",
     "confirm":  "Onayla",
     "save":     "Kaydet",
-    "close":    "Kapat"
+    "close":    "Kapat",
+    "copy":     "Kopyala"
   }
 }
