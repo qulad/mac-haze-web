@@ -8,6 +8,14 @@ const onboarding = useOnboardingStore()
 const username = ref('')
 const password = ref('')
 
+const loginErrorMsg = computed(() => {
+  const e = onboarding.error
+  if (!e) return ''
+  if (e.includes('INVALID_PASSWORD')) return t('onboarding.login.errorInvalidPassword')
+  if (e.includes('RATE_LIMITED'))      return t('onboarding.login.errorRateLimit')
+  return t('onboarding.login.error')
+})
+
 async function submit() {
   if (!username.value || !password.value) return
   try {
@@ -46,7 +54,7 @@ async function submit() {
           <AppInput v-model="password" type="password" :placeholder="t('onboarding.login.password')" autocomplete="current-password" />
         </div>
 
-        <p v-if="onboarding.error" class="error">{{ onboarding.error }}</p>
+        <p v-if="onboarding.error" class="error">{{ loginErrorMsg }}</p>
 
         <AppButton type="submit" full :loading="onboarding.loading" style="margin-top:10px">
           {{ t('onboarding.login.submit') }}

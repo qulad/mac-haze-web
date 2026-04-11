@@ -14,7 +14,9 @@
       "username":    "Kullanıcı Adı",
       "password":    "Şifre",
       "submit":      "Giriş Yap",
-      "error":       "Kullanıcı adı veya şifre hatalı."
+      "error":                 "Giriş başarısız. Lütfen tekrar dene.",
+      "errorInvalidPassword": "Kullanıcı adı veya şifre hatalı.",
+      "errorRateLimit":       "Çok fazla giriş denemesi. Birkaç dakika bekle."
     },
 
     "steamGuard": {
