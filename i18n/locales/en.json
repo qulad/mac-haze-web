@@ -1,0 +1,144 @@
+{
+  "nav": {
+    "library":   "Library",
+    "downloads": "Downloads",
+    "friends":   "Friends",
+    "settings":  "Settings"
+  },
+
+  "onboarding": {
+    "tagline": "Play your Steam library via Wine",
+
+    "login": {
+      "title":       "Sign In",
+      "username":    "Username",
+      "password":    "Password",
+      "submit":      "Sign In",
+      "error":       "Incorrect username or password."
+    },
+
+    "steamGuard": {
+      "title":    "Steam Guard",
+      "subtitle": "Enter the code from your email or Steam Authenticator",
+      "label":    "Steam Guard Code",
+      "submit":   "Confirm",
+      "error":    "Invalid or expired code."
+    },
+
+    "apiKey": {
+      "title":       "Steam Web API Key",
+      "description": "Required for library cover art and friends list. Get yours at:",
+      "label":       "API Key",
+      "submit":      "Verify",
+      "error": {
+        "invalid":  "Invalid API key.",
+        "mismatch": "This key belongs to a different Steam account."
+      }
+    },
+
+    "steps": {
+      "login":        "Login",
+      "steamGuard":   "Steam Guard",
+      "apiKey":       "API Key",
+      "done":         "Done"
+    }
+  },
+
+  "library": {
+    "title":       "Library",
+    "search":      "Search…",
+    "gamesCount":  "{n} game | {n} games",
+    "hoursPlayed": "{n} hour | {n} hours",
+    "lessThanOne": "< 1 hour",
+    "download":    "Download",
+    "play":        "Play",
+    "empty":       "No games found.",
+    "noResults":   "No games match your search."
+  },
+
+  "downloads": {
+    "title":   "Downloads",
+    "active":  "{n} active",
+    "empty":   "No active downloads.",
+    "retry":   "Retry",
+    "play":    "Play",
+    "status": {
+      "downloading": "Downloading",
+      "completed":   "Completed",
+      "failed":      "Failed"
+    },
+    "error": {
+      "diskFull":    "Not enough disk space.",
+      "network":     "Network error.",
+      "unknown":     "Download failed."
+    }
+  },
+
+  "friends": {
+    "title":      "Friends",
+    "online":     "{n} online",
+    "total":      "{n} total",
+    "empty":      "Your friends list is empty.",
+    "sections": {
+      "playing":  "Playing",
+      "online":   "Online",
+      "offline":  "Offline"
+    },
+    "status": {
+      "inGame":   "In-Game",
+      "online":   "Online",
+      "away":     "Away",
+      "snooze":   "Snooze",
+      "offline":  "Offline"
+    }
+  },
+
+  "settings": {
+    "title": "Settings",
+
+    "account": {
+      "section":   "Steam Account",
+      "username":  "Username",
+      "steamId":   "Steam ID",
+      "apiKey":    "API Key",
+      "change":    "Change"
+    },
+
+    "wine": {
+      "section":   "Wine",
+      "prefix":    "Wine Prefix",
+      "version":   "Wine Version",
+      "change":    "Change"
+    },
+
+    "appearance": {
+      "section":   "Appearance",
+      "language":  "Language",
+      "theme":     "Theme",
+      "themes": {
+        "light":  "Light",
+        "dark":   "Dark",
+        "system": "System"
+      }
+    },
+
+    "about": {
+      "section":  "About",
+      "version":  "Version",
+      "github":   "GitHub",
+      "reset":    "Reset Onboarding",
+      "resetBtn": "Reset",
+      "resetConfirm": "This will sign you out and clear your saved credentials. Continue?"
+    }
+  },
+
+  "common": {
+    "loading":  "Loading…",
+    "error":    "Something went wrong.",
+    "cancel":   "Cancel",
+    "confirm":  "Confirm",
+    "save":     "Save",
+    "close":    "Close",
+    "copy":     "Copy"
+  }
+}

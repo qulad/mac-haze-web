@@ -32,7 +32,7 @@ async function submit() {
             <path d="M3 12h18M3 16h18M6 8h12M9 4h6"/>
           </svg>
         </div>
-        <div class="logo-name">mac-haze</div>
+        <div class="logo-name">Mac Haze</div>
         <div class="logo-sub">{{ t('onboarding.tagline') }}</div>
       </div>
 

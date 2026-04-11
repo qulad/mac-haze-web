@@ -4,11 +4,13 @@ defineProps<{
   size?:    'sm' | 'md'
   loading?: boolean
   full?:    boolean
+  type?:    'button' | 'submit' | 'reset'
 }>()
 </script>
 
 <template>
   <button
+    :type="type ?? 'button'"
     :class="[
       'btn',
       `btn-${variant ?? 'primary'}`,
@@ -33,7 +35,7 @@ defineProps<{
   font-family: var(--font-sans);
   font-weight: 500;
   letter-spacing: -.01em;
-  cursor: default;
+  cursor: pointer;
   white-space: nowrap;
   transition: opacity .12s, filter .12s;
 }

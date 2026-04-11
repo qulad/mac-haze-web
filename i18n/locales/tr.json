@@ -1,0 +1,144 @@
+{
+  "nav": {
+    "library":   "Kütüphane",
+    "downloads": "İndirmeler",
+    "friends":   "Arkadaşlar",
+    "settings":  "Ayarlar"
+  },
+
+  "onboarding": {
+    "tagline": "Steam kütüphanenizi Wine ile açın",
+
+    "login": {
+      "title":       "Giriş Yap",
+      "username":    "Kullanıcı Adı",
+      "password":    "Şifre",
+      "submit":      "Giriş Yap",
+      "error":       "Kullanıcı adı veya şifre hatalı."
+    },
+
+    "steamGuard": {
+      "title":    "Steam Guard",
+      "subtitle": "Email veya Steam Authenticator'dan kodu gir",
+      "label":    "Steam Guard Kodu",
+      "submit":   "Onayla",
+      "error":    "Geçersiz veya süresi dolmuş kod."
+    },
+
+    "apiKey": {
+      "title":       "Steam Web API Key",
+      "description": "Kütüphane kapakları ve arkadaş listesi için gerekli. Şuradan ücretsiz alabilirsin:",
+      "label":       "API Key",
+      "submit":      "Doğrula",
+      "error": {
+        "invalid":  "Geçersiz API key.",
+        "mismatch": "Bu key farklı bir Steam hesabına ait."
+      }
+    },
+
+    "steps": {
+      "login":        "Giriş",
+      "steamGuard":   "Steam Guard",
+      "apiKey":       "API Key",
+      "done":         "Tamamlandı"
+    }
+  },
+
+  "library": {
+    "title":       "Kütüphane",
+    "search":      "Ara…",
+    "gamesCount":  "{n} oyun",
+    "hoursPlayed": "{n} saat",
+    "lessThanOne": "1 saatten az",
+    "download":    "İndir",
+    "play":        "Oyna",
+    "empty":       "Oyun bulunamadı.",
+    "noResults":   "Aramanızla eşleşen oyun yok."
+  },
+
+  "downloads": {
+    "title":   "İndirmeler",
+    "active":  "{n} aktif",
+    "empty":   "Aktif indirme yok.",
+    "retry":   "Tekrar dene",
+    "play":    "Oyna",
+    "status": {
+      "downloading": "İndiriliyor",
+      "completed":   "Tamamlandı",
+      "failed":      "Hata"
+    },
+    "error": {
+      "diskFull":    "Disk alanı yetersiz.",
+      "network":     "Ağ hatası.",
+      "unknown":     "İndirme başarısız."
+    }
+  },
+
+  "friends": {
+    "title":      "Arkadaşlar",
+    "online":     "{n} online",
+    "total":      "{n} toplam",
+    "empty":      "Arkadaş listesi boş.",
+    "sections": {
+      "playing":  "Oyun Oynuyor",
+      "online":   "Çevrimiçi",
+      "offline":  "Çevrimdışı"
+    },
+    "status": {
+      "inGame":   "Oyunda",
+      "online":   "Çevrimiçi",
+      "away":     "Uzakta",
+      "snooze":   "Uyukluyor",
+      "offline":  "Çevrimdışı"
+    }
+  },
+
+  "settings": {
+    "title": "Ayarlar",
+
+    "account": {
+      "section":   "Steam Hesabı",
+      "username":  "Kullanıcı adı",
+      "steamId":   "Steam ID",
+      "apiKey":    "API Key",
+      "change":    "Değiştir"
+    },
+
+    "wine": {
+      "section":   "Wine",
+      "prefix":    "Wine Prefix",
+      "version":   "Wine Versiyonu",
+      "change":    "Değiştir"
+    },
+
+    "appearance": {
+      "section":   "Görünüm",
+      "language":  "Dil",
+      "theme":     "Tema",
+      "themes": {
+        "light":  "Açık",
+        "dark":   "Koyu",
+        "system": "Sistem"
+      }
+    },
+
+    "about": {
+      "section":  "Hakkında",
+      "version":  "Versiyon",
+      "github":   "GitHub",
+      "reset":    "Onboarding'i sıfırla",
+      "resetBtn": "Sıfırla",
+      "resetConfirm": "Kaydedilmiş kimlik bilgileriniz silinecek ve oturumunuz kapanacak. Devam etmek istiyor musunuz?"
+    }
+  },
+
+  "common": {
+    "loading":  "Yükleniyor…",
+    "error":    "Bir hata oluştu.",
+    "cancel":   "İptal",
+    "confirm":  "Onayla",
+    "save":     "Kaydet",
+    "close":    "Kapat",
+    "copy":     "Kopyala"
+  }
+}
